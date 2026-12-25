@@ -27,7 +27,8 @@ python3 nastroje/build.py                 # vygeneruje všechny .html + sitemap.
 python3 nastroje/kontrola.py              # odkazy, kotvy, meta, JSON-LD, verzálky, zastaralé formulace
 python3 nastroje/kontrola.py --externi    # navíc ověří externí odkazy (chodí na síť)
 python3 nastroje/kontrola.py --produkce   # před nasazením: bez PLACEHOLDER, robots bez Disallow,
-                                          # .htaccess, otisky podpisů, nic ze serveru, žádný CNAME
+                                          # .htaccess, otisky podpisů, nic ze serveru, žádný CNAME,
+                                          # ověřovací soubor Google
 python3 nastroje/obrazky.py               # fotky referencí a favicon (po výměně originálů)
 ```
 
@@ -56,6 +57,7 @@ python3 nastroje/obrazky.py               # fotky referencí a favicon (po vým�
 ├── index.html … 404.html   # GENEROVANÉ
 ├── sitemap.xml       # GENEROVANÁ
 ├── .htaccess         # GENEROVANÝ (404 a pořadí úvodních souborů)
+├── google3fef27db6e4822b2.html  # ověření Google Search Console, nemazat ani neměnit
 └── robots.txt        # indexaci povoluje
 ```
 
@@ -124,6 +126,11 @@ Ověřování klíče serveru se nevypíná a na nešifrované FTP se nepřechá
 už odeslané zprávy, takže se nesmí přejmenovat ani změnit – `kontrola.py --produkce`
 kontroluje jejich SHA-256. Poznámky k nim patří sem do README, ne do `podpis/`:
 cokoli v té složce je veřejně na webu.
+
+**`google3fef27db6e4822b2.html`** ověřuje web v Google Search Console (stejný soubor
+mají i ostatní weby pod stejným účtem). Není to stránka webu, `kontrola.py` ho proto
+z kontroly stránek i ze `sitemap.xml` vynechává a `--produkce` hlídá jen to, že existuje
+a má správný obsah. Když ze serveru zmizí, Google web ze Search Console časem odpojí.
 
 Formulář zatím odesílá přes Web3Forms. Nahradí ho vlastní zpracování na Webglobe
 (samostatný úkol), pak je potřeba upravit i zásady zpracování osobních údajů ve všech

@@ -3,7 +3,8 @@
 
     python3 nastroje/kontrola.py              # bezna kontrola (staging)
     python3 nastroje/kontrola.py --produkce   # navic: zadny PLACEHOLDER, robots bez Disallow: /,
-                                              # .htaccess, otisky podpisu, nic z Webglobe, zadny CNAME
+                                              # .htaccess, otisky podpisu, nic z Webglobe, zadny CNAME,
+                                              # overovaci soubor Google
     python3 nastroje/kontrola.py --externi    # navic: dostupnost externich odkazu (chodi na sit)
 
 Hlida odkazy a kotvy, zakladni meta, jeden H1, canonical, parovani tagu, sitemap,
@@ -35,6 +36,14 @@ OTISKY_PODPISU = {
     "podpis/bfk_linkedin.png": "7b824c3b761220cbc2a77e18cb847360af5b9c5483e67d7e5b176328aff0c9d4",
     "podpis/bft_facebook.png": "41f81283ce2697f45d3e3e26f4efe30b03fb2831612d00713ec61f91c656b263",
     "podpis/bft_instagram.png": "1bda5c83fb27eb8657bdf4b2f43671584fb29d8525cb21a1c2e21059fc8ebe99",
+}
+
+# Overovaci soubor Google Search Console (stejny soubor maji i ostatni weby pod
+# stejnym uctem). Neni to stranka webu: nema title, canonical ani H1 a nepatri
+# do sitemap.xml, proto se z kontroly stranek vynechava. Hlida se jen to, ze existuje
+# a ma presne tento obsah - bez nej Google web z Search Console casem odpoji.
+OVERENI_GOOGLE = {
+    "google3fef27db6e4822b2.html": "google-site-verification: google3fef27db6e4822b2.html",
 }
 
 # Na Webglobe lezi vedle webu dokumenty zakazniku (protokoly, odpovedi dotazniku)
@@ -240,6 +249,13 @@ def zkontroluj_produkci(stranky, produkce):
     if s_placeholderem:
         nahlas("formulář", "v kódu zůstal PLACEHOLDER: " + ", ".join(s_placeholderem))
 
+    for jmeno, ocekavany in OVERENI_GOOGLE.items():
+        soubor = KOREN / jmeno
+        if not soubor.exists():
+            nahlas(jmeno, "chybí — ověřovací soubor Google Search Console")
+        elif soubor.read_text(encoding="utf-8").strip() != ocekavany:
+            nahlas(jmeno, "jiný obsah, než jaký čeká Google Search Console")
+
     robots = (KOREN / "robots.txt").read_text(encoding="utf-8")
     aktivni = [r.strip() for r in robots.splitlines() if r.strip() and not r.strip().startswith("#")]
     zakazano = "Disallow: /" in aktivni
@@ -288,7 +304,7 @@ def main() -> int:
     produkce = "--produkce" in sys.argv
     externi = "--externi" in sys.argv
 
-    stranky = sorted(KOREN.glob("*.html"))
+    stranky = sorted(p for p in KOREN.glob("*.html") if p.name not in OVERENI_GOOGLE)
     jmena = {p.name for p in stranky}
     obsahy = {p.name: zkontroluj_stranku(p, jmena) for p in stranky}
     zkontroluj_css()
